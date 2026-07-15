@@ -1,6 +1,6 @@
 export type Player = 'player' | 'ai';
 
-export type PieceType = 'OU' | 'HI' | 'KA' | 'KI' | 'GI' | 'KE' | 'KY' | 'FU' | 'RY' | 'UM' | 'NG' | 'NK' | 'NY' | 'TO';
+export type PieceType = 'OU' | 'GY' | 'HI' | 'KA' | 'KI' | 'GI' | 'KE' | 'KY' | 'FU' | 'RY' | 'UM' | 'NG' | 'NK' | 'NY' | 'TO';
 
 export interface Piece {
   id: string; // 一意の識別子

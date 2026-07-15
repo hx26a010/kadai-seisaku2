@@ -46,11 +46,11 @@ export function getOriginalType(type: PieceType): PieceType {
 }
 
 // 初期盤面の作成
-export function createInitialBoard(): Board {
+export function createInitialBoard(playerKing: 'OU' | 'GY' = 'OU', aiKing: 'OU' | 'GY' = 'GY'): Board {
   const board: Board = Array(9).fill(null).map(() => Array(9).fill(null));
 
   // AI側 (奥: 行0,1,2)
-  const aiRow0: PieceType[] = ['KY', 'KE', 'GI', 'KI', 'OU', 'KI', 'GI', 'KE', 'KY'];
+  const aiRow0: PieceType[] = ['KY', 'KE', 'GI', 'KI', aiKing, 'KI', 'GI', 'KE', 'KY'];
   for (let c = 0; c < 9; c++) {
     board[0][c] = createPiece(aiRow0[c], 'ai');
   }
@@ -68,7 +68,7 @@ export function createInitialBoard(): Board {
   board[7][1] = createPiece('KA', 'player');
   board[7][7] = createPiece('HI', 'player');
 
-  const playerRow8: PieceType[] = ['KY', 'KE', 'GI', 'KI', 'OU', 'KI', 'GI', 'KE', 'KY'];
+  const playerRow8: PieceType[] = ['KY', 'KE', 'GI', 'KI', playerKing, 'KI', 'GI', 'KE', 'KY'];
   for (let c = 0; c < 9; c++) {
     board[8][c] = createPiece(playerRow8[c], 'player');
   }
@@ -195,6 +195,7 @@ export function getPieceMoves(
       break;
 
     case 'OU': // 王: 周囲8方向1マス
+    case 'GY': // 玉: 周囲8方向1マス
       addStepMove(1, 0);
       addStepMove(-1, 0);
       addStepMove(0, 1);
@@ -216,7 +217,7 @@ export function isKingInCheck(board: Board, player: Player): boolean {
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
       const piece = board[r][c];
-      if (piece && piece.type === 'OU' && piece.owner === player) {
+      if (piece && (piece.type === 'OU' || piece.type === 'GY') && piece.owner === player) {
         kingPos = { r, c };
         break;
       }
@@ -320,7 +321,8 @@ export function getDropMoves(
 // 所有している持ち駒（手駒）のリストを整理
 export function getPieceCostValue(type: PieceType): number {
   switch (type) {
-    case 'OU': return 10000;
+    case 'OU':
+    case 'GY': return 10000;
     case 'HI': return 1000;
     case 'RY': return 1200;
     case 'KA': return 900;

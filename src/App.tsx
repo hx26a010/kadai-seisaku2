@@ -26,6 +26,7 @@ import { getBestMove } from './utils/aiEngine';
 // 駒名のマッピング（成る前と成った後）
 const PIECE_NAMES: Record<PieceType, { full: string; short: string; charColor: string }> = {
   OU: { full: '王将', short: '王', charColor: 'text-stone-800' },
+  GY: { full: '玉将', short: '玉', charColor: 'text-stone-800' },
   HI: { full: '飛車', short: '飛', charColor: 'text-stone-800' },
   RY: { full: '竜王', short: '竜', charColor: 'text-red-600 font-bold' },
   KA: { full: '角行', short: '角', charColor: 'text-stone-800' },
@@ -72,7 +73,12 @@ export default function App() {
   // ゲーム初期化
   const startGame = (diff: Difficulty) => {
     setDifficulty(diff);
-    setBoard(createInitialBoard());
+    
+    // プレイヤーと相手のどちらかの「王(OU)」の駒を「玉(GY)」にする
+    const playerKingType: 'OU' | 'GY' = Math.random() < 0.5 ? 'GY' : 'OU';
+    const aiKingType: 'OU' | 'GY' = playerKingType === 'GY' ? 'OU' : 'GY';
+    setBoard(createInitialBoard(playerKingType, aiKingType));
+
     setPlayerCaptured([]);
     setAiCaptured([]);
     setSelectedSquare(null);
@@ -81,7 +87,11 @@ export default function App() {
     setPendingMove(null);
     setShowPromotionDialog(false);
     setMoveCount(0);
-    setTurn('player');
+
+    // 「玉」を所持している方を先攻（先手）にする
+    const firstTurn: Player = playerKingType === 'GY' ? 'player' : 'ai';
+    setTurn(firstTurn);
+
     setLastMove(null);
     setStatus('playing');
   };
@@ -111,7 +121,7 @@ export default function App() {
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
         const piece = board[r][c];
-        if (piece && piece.type === 'OU') {
+        if (piece && (piece.type === 'OU' || piece.type === 'GY')) {
           if (piece.owner === 'ai') aiKingExists = true;
           if (piece.owner === 'player') playerKingExists = true;
         }
